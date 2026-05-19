@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frank Valdez | Scroll Portfolio Swipe</title>
+  <meta name="description" content="A scroll-led portfolio artifact for Frank Valdez, adapted from the choreography of collabcapitolium.fr without copying its brand, code, imagery, or copy.">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #12141b;
+      --muted: #687282;
+      --paper: #f7f8f5;
+      --panel: #ffffff;
+      --line: #dfe5dc;
+      --blue: #2367ff;
+      --green: #155f4d;
+      --amber: #c9862d;
+      --violet: #6d4bf4;
+      --shadow: 0 24px 70px rgba(23, 31, 54, .12);
+      --lift-shadow: 0 34px 90px rgba(23, 31, 54, .18);
+      --max: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(35, 103, 255, .12), transparent 34rem),
+        radial-gradient(circle at 82% 18%, rgba(21, 95, 77, .12), transparent 32rem),
+        linear-gradient(180deg, #f7f8f5 0%, #eef3f7 45%, #f7f8f5 100%);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+      min-width: 320px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .progress {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 40;
+      height: 4px;
+      background: rgba(18, 20, 27, .08);
+    }
+
+    .progress span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--green), var(--amber));
+      transform-origin: left center;
+    }
+
+    .nav {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: min(calc(100% - 28px), 760px);
+      padding: 6px;
+      transform: translateX(-50%);
+      border: 1px solid rgba(18, 20, 27, .1);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .76);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 10px 34px rgba(18, 20, 27, .08);
+    }
+
+    .brand {
+      flex: 1 1 auto;
+      padding: 10px 16px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .nav a:not(.brand) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      color: #2d3646;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .nav a:not(.brand):hover {
+      background: rgba(35, 103, 255, .09);
+      color: var(--blue);
+    }
+
+    .hero {
+      position: relative;
+      display: grid;
+      min-height: 100vh;
+      padding: 122px 20px 56px;
+      overflow: hidden;
+      place-items: center;
+    }
+
+    .hero-inner {
+      width: min(100%, var(--max));
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(300px, .95fr);
+      gap: clamp(28px, 6vw, 72px);
+      align-items: center;
+    }
+
+    .kicker {
+      margin: 0 0 18px;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+    }
+
+    h1 {
+      max-width: 820px;
+      margin-bottom: 24px;
+      font-size: clamp(48px, 8.4vw, 118px);
+      font-weight: 900;
+      letter-spacing: 0;
+      line-height: .92;
+    }
+
+    .hero-copy {
+      max-width: 680px;
+      color: #424c5b;
+      font-size: clamp(18px, 2.1vw, 25px);
+      line-height: 1.42;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 20px;
+      border: 1px solid rgba(18, 20, 27, .14);
+      border-radius: 999px;
+      background: var(--ink);
+      color: white;
+      font-weight: 850;
+      transition: transform .2s ease, background .2s ease, color .2s ease;
+    }
+
+    .button.secondary {
+      background: rgba(255, 255, 255, .7);
+      color: var(--ink);
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+    }
+
+    .portrait-stage {
+      position: relative;
+      min-height: 560px;
+      isolation: isolate;
+    }
+
+    .portrait {
+      position: absolute;
+      inset: 4% 10% 8% 18%;
+      overflow: hidden;
+      border: 1px solid rgba(18, 20, 27, .12);
+      border-radius: 22px;
+      background: #d8e4ee;
+      box-shadow: var(--shadow);
+      transform: rotate(2deg);
+    }
+
+    .portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(1.02) contrast(1.03);
+    }
+
+    .orbit {
+      position: absolute;
+      display: grid;
+      width: 148px;
+      min-height: 76px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, .82);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .76);
+      box-shadow: 0 18px 44px rgba(18, 20, 27, .11);
+      backdrop-filter: blur(14px);
+      place-items: center;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 850;
+      line-height: 1.15;
+      animation: float 5.5s ease-in-out infinite;
+    }
+
+    .orbit:nth-of-type(2) {
+      top: 2%;
+      left: 4%;
+      color: var(--blue);
+    }
+
+    .orbit:nth-of-type(3) {
+      top: 31%;
+      right: 0;
+      color: var(--green);
+      animation-delay: -1.8s;
+    }
+
+    .orbit:nth-of-type(4) {
+      bottom: 6%;
+      left: 0;
+      color: var(--amber);
+      animation-delay: -3.2s;
+    }
+
+    .ring {
+      position: absolute;
+      inset: 18% 4% 17% 0;
+      z-index: -1;
+      border: 1px solid rgba(35, 103, 255, .22);
+      border-radius: 999px;
+      transform: rotate(-18deg);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .scroll-cue {
+      position: absolute;
+      right: clamp(16px, 4vw, 50px);
+      bottom: 32px;
+      color: #516073;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      writing-mode: vertical-rl;
+    }
+
+    .scroll-cue::after {
+      content: "";
+      display: inline-block;
+      width: 1px;
+      height: 56px;
+      margin-top: 14px;
+      background: currentColor;
+      opacity: .45;
+    }
+
+    .marquee {
+      overflow: hidden;
+      border-block: 1px solid rgba(18, 20, 27, .1);
+      background: rgba(255, 255, 255, .42);
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 26s linear infinite;
+    }
+
+    .marquee span {
+      padding: 16px 24px;
+      color: rgba(18, 20, 27, .46);
+      font-size: clamp(18px, 2vw, 28px);
+      font-weight: 900;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .chapter-wrap {
+      position: relative;
+    }
+
+    .chapter {
+      min-height: 130vh;
+      padding: 10vh 20px;
+    }
+
+    .chapter-inner {
+      display: grid;
+      grid-template-columns: minmax(0, .92fr) minmax(340px, 1.08fr);
+      gap: clamp(28px, 6vw, 84px);
+      align-items: start;
+      width: min(100%, var(--max));
+      margin: 0 auto;
+    }
+
+    .chapter-copy {
+      position: sticky;
+      top: 126px;
+      min-height: 62vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .chapter-number {
+      margin-bottom: 18px;
+      color: var(--amber);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    .chapter h2 {
+      margin-bottom: 22px;
+      font-size: clamp(40px, 5.8vw, 82px);
+      font-weight: 900;
+      line-height: .96;
+    }
+
+    .chapter p {
+      color: #485366;
+      font-size: clamp(17px, 1.45vw, 21px);
+      line-height: 1.58;
+    }
+
+    .stat-line {
+      display: grid;
+      gap: 10px;
+      margin: 26px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .stat-line li {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 16px;
+      align-items: baseline;
+      padding: 14px 0;
+      border-top: 1px solid rgba(18, 20, 27, .1);
+      color: #3d4757;
+      line-height: 1.35;
+    }
+
+    .stat-line strong {
+      color: var(--blue);
+      font-size: 14px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .chapter-stage {
+      position: sticky;
+      top: 96px;
+      min-height: calc(100vh - 120px);
+      display: grid;
+      align-items: center;
+    }
+
+    .evidence-stack {
+      position: relative;
+      min-height: 650px;
+    }
+
+    .slip {
+      position: absolute;
+      overflow: visible;
+      border: 1px solid rgba(18, 20, 27, .1);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .84);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      transition:
+        transform .7s cubic-bezier(.22, .61, .36, 1),
+        opacity .7s ease,
+        box-shadow .45s ease,
+        border-color .45s ease;
+      will-change: transform;
+    }
+
+    .slip.large {
+      inset: 0 9% auto 0;
+      min-height: 350px;
+      padding: clamp(22px, 3vw, 34px);
+      z-index: 2;
+    }
+
+    .slip.small {
+      right: 0;
+      bottom: 14%;
+      width: min(72%, 360px);
+      padding: 22px;
+      transform: rotate(4deg);
+      z-index: 5;
+    }
+
+    .slip.tall {
+      left: 6%;
+      bottom: 0;
+      width: min(58%, 300px);
+      min-height: 210px;
+      padding: 20px;
+      transform: rotate(-5deg);
+      z-index: 4;
+    }
+
+    .evidence-stack:hover .slip,
+    .evidence-stack:focus-within .slip {
+      box-shadow: var(--lift-shadow);
+      border-color: rgba(35, 103, 255, .18);
+    }
+
+    .evidence-stack:hover .slip.large,
+    .evidence-stack:focus-within .slip.large {
+      transform: translate(-22px, -18px) rotate(-1deg);
+    }
+
+    .evidence-stack:hover .slip.small,
+    .evidence-stack:focus-within .slip.small {
+      transform: translate(24px, 28px) rotate(2deg);
+    }
+
+    .evidence-stack:hover .slip.tall,
+    .evidence-stack:focus-within .slip.tall {
+      transform: translate(-28px, 34px) rotate(-3deg);
+    }
+
+    .slip:hover,
+    .slip:focus {
+      z-index: 8;
+      outline: none;
+      border-color: rgba(21, 95, 77, .32);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      margin-bottom: 16px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: rgba(35, 103, 255, .1);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .slip h3 {
+      margin-bottom: 14px;
+      font-size: clamp(24px, 3.2vw, 42px);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .slip p,
+    .slip li {
+      color: #475266;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .slip ul {
+      display: grid;
+      gap: 10px;
+      margin: 18px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .slip li {
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .slip li::before {
+      content: "";
+      position: absolute;
+      top: .62em;
+      left: 0;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .code {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 8px;
+      background: #10141d;
+      color: #c9efe0;
+      font: 700 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow-x: auto;
+    }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .project-pill {
+      min-height: 72px;
+      padding: 14px;
+      border: 1px solid rgba(18, 20, 27, .08);
+      border-radius: 8px;
+      background: rgba(247, 248, 245, .8);
+    }
+
+    .project-pill b {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .project-pill span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.25;
+    }
+
+    .experience-rail {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .role {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 13px 0;
+      border-top: 1px solid rgba(18, 20, 27, .1);
+      font-size: 14px;
+    }
+
+    .role b {
+      color: var(--ink);
+    }
+
+    .role span {
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .collection {
+      padding: 96px 20px;
+      background: #11151d;
+      color: white;
+      overflow: hidden;
+    }
+
+    .collection-inner {
+      width: min(100%, var(--max));
+      margin: 0 auto;
+    }
+
+    .collection h2 {
+      max-width: 900px;
+      margin-bottom: 18px;
+      font-size: clamp(42px, 6vw, 84px);
+      font-weight: 900;
+      line-height: .98;
+    }
+
+    .collection p {
+      max-width: 700px;
+      color: rgba(255, 255, 255, .72);
+      font-size: 19px;
+      line-height: 1.55;
+    }
+
+    .collection-grid {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 16px;
+      margin-top: 42px;
+    }
+
+    .feature-link {
+      display: grid;
+      min-height: 260px;
+      padding: 26px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(35, 103, 255, .26), rgba(21, 95, 77, .2)),
+        rgba(255, 255, 255, .05);
+      align-content: end;
+      transition: transform .2s ease, border-color .2s ease;
+    }
+
+    .feature-link:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, .32);
+    }
+
+    .feature-link b {
+      font-size: clamp(26px, 3vw, 40px);
+      line-height: 1;
+    }
+
+    .feature-link span {
+      margin-top: 12px;
+      color: rgba(255, 255, 255, .68);
+      line-height: 1.45;
+    }
+
+    .contact {
+      padding: 88px 20px;
+      background: var(--paper);
+    }
+
+    .contact-inner {
+      width: min(100%, var(--max));
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: .62fr 1fr;
+      gap: 38px;
+      align-items: start;
+    }
+
+    .contact h2 {
+      margin-bottom: 18px;
+      font-size: clamp(36px, 5vw, 64px);
+      font-weight: 900;
+      line-height: .98;
+    }
+
+    .contact-list {
+      display: grid;
+      gap: 14px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .contact-list li {
+      padding: 18px 0;
+      border-top: 1px solid rgba(18, 20, 27, .12);
+      color: #465164;
+      line-height: 1.5;
+    }
+
+    .contact-list b {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    .contact-list a {
+      color: var(--blue);
+      font-weight: 850;
+    }
+
+    footer {
+      padding: 40px 20px;
+      background: #11151d;
+      color: rgba(255, 255, 255, .66);
+      text-align: center;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .7s ease, transform .7s cubic-bezier(.22, .61, .36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .nav {
+        top: 10px;
+      }
+
+      .nav a:not(.brand) {
+        display: none;
+      }
+
+      .hero {
+        padding-top: 104px;
+      }
+
+      .hero-grid,
+      .chapter-inner,
+      .collection-grid,
+      .contact-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .portrait-stage {
+        min-height: 470px;
+      }
+
+      .chapter {
+        min-height: auto;
+        padding: 82px 20px;
+      }
+
+      .chapter-copy,
+      .chapter-stage {
+        position: relative;
+        top: auto;
+        min-height: auto;
+      }
+
+      .evidence-stack {
+        min-height: auto;
+        display: grid;
+        gap: 14px;
+      }
+
+      .slip,
+      .slip.large,
+      .slip.small,
+      .slip.tall {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        min-height: auto;
+        transform: none;
+      }
+
+      .evidence-stack:hover .slip.large,
+      .evidence-stack:focus-within .slip.large,
+      .evidence-stack:hover .slip.small,
+      .evidence-stack:focus-within .slip.small,
+      .evidence-stack:hover .slip.tall,
+      .evidence-stack:focus-within .slip.tall {
+        transform: none;
+      }
+
+      .collection {
+        padding-top: 78px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .hero {
+        padding-inline: 16px;
+      }
+
+      .portrait-stage {
+        min-height: 390px;
+      }
+
+      .portrait {
+        inset: 6% 4% 8% 8%;
+      }
+
+      .orbit {
+        width: 116px;
+        min-height: 62px;
+        padding: 10px;
+        font-size: 11px;
+      }
+
+      .stat-line li,
+      .role {
+        grid-template-columns: 1fr;
+      }
+
+      .project-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .scroll-cue {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+  <nav class="nav" aria-label="Primary">
+    <a class="brand" href="#top">Frank Valdez</a>
+    <a href="#chapter-profile">Profile</a>
+    <a href="#chapter-systems">Systems</a>
+    <a href="#chapter-sandbox">Sandbox</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-grid">
+        <div class="reveal">
+          <p class="kicker">IT professional / creative developer / software engineer</p>
+          <h1>Systems-minded, visually restless.</h1>
+          <p class="hero-copy">I build practical tools where infrastructure, data, and interface work meet: support workflows, retail automation, canvas experiments, and side projects that turn learning into proof.</p>
+          <div class="cta-row" aria-label="Primary links">
+            <a class="button" href="https://frankstop.github.io/Portfolio/" target="_blank" rel="noreferrer">Live Portfolio</a>
+            <a class="button secondary" href="https://github.com/frankstop/Portfolio" target="_blank" rel="noreferrer">Source Repo</a>
+            <a class="button secondary" href="mailto:frankiejvaldez@gmail.com">Email Frank</a>
+          </div>
+        </div>
+
+        <div class="portrait-stage reveal" aria-label="Frank Valdez visual profile">
+          <div class="ring" aria-hidden="true"></div>
+          <figure class="portrait">
+            <img src="https://raw.githubusercontent.com/frankstop/Portfolio/main/myheadshot.jpeg" alt="Frank Valdez headshot from the Portfolio repository">
+          </figure>
+          <div class="orbit">AI, ML, data mining</div>
+          <div class="orbit">Canvas, D3, WebGL</div>
+          <div class="orbit">Infrastructure support</div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-cue">Scroll</div>
+  </header>
+
+  <section class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Source-of-truth systems</span><span>Creative coding</span><span>Operational pipelines</span><span>Interactive visualizations</span>
+      <span>Source-of-truth systems</span><span>Creative coding</span><span>Operational pipelines</span><span>Interactive visualizations</span>
+    </div>
+  </section>
+
+  <main class="chapter-wrap">
+    <section class="chapter" id="chapter-profile" data-chapter="profile">
+      <div class="chapter-inner">
+        <div class="chapter-copy reveal">
+          <div class="chapter-number">Chapter I / Profile</div>
+          <h2>Adaptability as the center of gravity.</h2>
+          <p>Computer & Information Science graduate with experience across software engineering, IT support, and data-driven problem solving. I learn new tools quickly, then push them into practical systems people can actually use.</p>
+          <ul class="stat-line">
+            <li><strong>Base</strong><span>IT Professional & Creative Developer based in NYC.</span></li>
+            <li><strong>Focus</strong><span>Artificial intelligence, machine learning, data mining, infrastructure, and full-stack web work.</span></li>
+            <li><strong>Degree</strong><span>BS in Computer & Information Science, SUNY Old Westbury, awarded August 2025, 3.85 GPA.</span></li>
+          </ul>
+        </div>
+
+        <div class="chapter-stage">
+          <div class="evidence-stack">
+            <article class="slip large reveal" tabindex="0">
+              <span class="tag">About</span>
+              <h3>Graduate, builder, support operator.</h3>
+              <p>My work sits across software engineering, technical support, and data-heavy problem solving. The common thread is making messy systems legible enough to improve.</p>
+              <ul>
+                <li>Python, Java, JavaScript, C++, HTML, CSS, React.js, Node.js.</li>
+                <li>Machine learning, LLMs, RAG, analytics, and automation with AI tools.</li>
+                <li>Windows, macOS, Linux administration, Active Directory, Azure AD, DNS, DHCP.</li>
+              </ul>
+            </article>
+            <article class="slip small reveal" tabindex="0">
+              <span class="tag">Education</span>
+              <h3>3.85 GPA</h3>
+              <p>Coursework emphasis: AI, software engineering, data mining, data structures, algorithms, computer architecture, networking, and systems design.</p>
+            </article>
+            <article class="slip tall reveal" tabindex="0">
+              <span class="tag">Certifications</span>
+              <p>Google AI Essentials, issued August 2025. Google IT Support, issued November 2020.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="chapter-systems" data-chapter="systems">
+      <div class="chapter-inner">
+        <div class="chapter-copy reveal">
+          <div class="chapter-number">Chapter II / Systems</div>
+          <h2>Operational work gets the big reveal.</h2>
+          <p>At Gala Fresh, the work moved from retail messiness toward a source-of-truth data system: structured inputs, automated assembly, deterministic outputs, and fewer fragile handoffs.</p>
+          <ul class="stat-line">
+            <li><strong>Problem</strong><span>Manual bottlenecks, unstructured scanning, and low trust across pricing, POS, vendors, and transactions.</span></li>
+            <li><strong>System</strong><span>Scan transformation, circular PDF pipeline, and auto-publishing with deterministic naming.</span></li>
+            <li><strong>Lesson</strong><span>Automation only works after process clarity and boundary structure are explicit.</span></li>
+          </ul>
+        </div>
+
+        <div class="chapter-stage">
+          <div class="evidence-stack">
+            <article class="slip large reveal" tabindex="0">
+              <span class="tag">Gala Fresh Case Study</span>
+              <h3>From retail chaos to source-of-truth pipeline.</h3>
+              <p>A multi-layer system designed to enforce structure early, automate repeatable tasks, and reduce human dependency.</p>
+              <div class="code">Scan input -> regex structure -> validated rows
+PDF sources -> deterministic filename -> merged circular
+Exact file present -> WordPress auto-publish</div>
+            </article>
+            <article class="slip small reveal" tabindex="0">
+              <span class="tag">Experience</span>
+              <div class="experience-rail">
+                <div class="role"><b>IT Operations Analyst / Wells Fargo</b><span>2023</span></div>
+                <div class="role"><b>Technical Support / Life Care Services</b><span>2022-2023</span></div>
+                <div class="role"><b>Infrastructure Engineer / John Deere</b><span>2022</span></div>
+                <div class="role"><b>Help Desk Support Specialist / Wright Service Corp</b><span>2021-2022</span></div>
+              </div>
+            </article>
+            <article class="slip tall reveal" tabindex="0">
+              <span class="tag">Principles</span>
+              <p>Structure is enforced at boundaries. Automation follows process clarity. Naming conventions become logical system components.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="chapter-sandbox" data-chapter="sandbox">
+      <div class="chapter-inner">
+        <div class="chapter-copy reveal">
+          <div class="chapter-number">Chapter III / Sandbox</div>
+          <h2>The portfolio is also a playground.</h2>
+          <p>I keep the portfolio lightweight on purpose: HTML5, vanilla JavaScript, CSS3, Tailwind, canvas, WebGL, D3.js, and Plotly.js. The project shelf is a place to practice interaction models, algorithms, visual systems, and small utilities.</p>
+          <ul class="stat-line">
+            <li><strong>Graphics</strong><span>Canvas, particles, flow fields, fractals, Matrix rain, vortex motion.</span></li>
+            <li><strong>Algorithms</strong><span>Binary heaps, insertion sort, force-directed graphs, data mining assignments.</span></li>
+            <li><strong>Apps</strong><span>EasyUML, HandSynth, PendorCharacterCreator, TicTacToe, and small interface experiments.</span></li>
+          </ul>
+        </div>
+
+        <div class="chapter-stage">
+          <div class="evidence-stack">
+            <article class="slip large reveal" tabindex="0">
+              <span class="tag">Selected Projects</span>
+              <h3>Small demos, visible thinking.</h3>
+              <div class="project-grid">
+                <a class="project-pill" href="https://frankstop.github.io/Boids/" target="_blank" rel="noreferrer"><b>Boids</b><span>Flocking behavior simulation.</span></a>
+                <a class="project-pill" href="https://frankstop.github.io/EasyUML/" target="_blank" rel="noreferrer"><b>EasyUML</b><span>UML drawing with live editing and export.</span></a>
+                <a class="project-pill" href="https://frankstop.github.io/Mandelbrot/" target="_blank" rel="noreferrer"><b>Mandelbrot</b><span>Interactive fractal viewer.</span></a>
+                <a class="project-pill" href="https://frankstop.github.io/FlowField/" target="_blank" rel="noreferrer"><b>FlowField</b><span>Particles following vector fields.</span></a>
+                <a class="project-pill" href="https://frankstop.github.io/HandSynth/" target="_blank" rel="noreferrer"><b>HandSynth</b><span>Hand-controlled audio experiment.</span></a>
+                <a class="project-pill" href="https://frankstop.github.io/Vortex/" target="_blank" rel="noreferrer"><b>Vortex</b><span>Swirling motion visualization.</span></a>
+              </div>
+            </article>
+            <article class="slip small reveal" tabindex="0">
+              <span class="tag">Architecture</span>
+              <h3>No heavy build chain.</h3>
+              <p>The core portfolio opens as static files, with no package manager or compiling required for the main site.</p>
+            </article>
+            <article class="slip tall reveal" tabindex="0">
+              <span class="tag">Through-line</span>
+              <p>Identity, systems, and sandbox work are not separate lanes here. They are how I show range without losing the practical thread.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="collection">
+    <div class="collection-inner">
+      <p class="kicker" style="color:#8ee0c7">Portfolio exits</p>
+      <h2>Make the next click feel like a continuation.</h2>
+      <p>Start with the case study if you want the most complete system story. Open GitHub if you want the raw material: demos, code, experiments, and the static portfolio itself.</p>
+      <div class="collection-grid">
+        <a class="feature-link" href="https://frankstop.github.io/Portfolio/gala-fresh.html" target="_blank" rel="noreferrer">
+          <b>Gala Fresh Data Systems</b>
+          <span>Retail data pipeline case study: scan transformation, PDF automation, and auto-publishing.</span>
+        </a>
+        <a class="feature-link" href="https://github.com/frankstop" target="_blank" rel="noreferrer">
+          <b>GitHub / frankstop</b>
+          <span>Project source, demos, experiments, and static-site sandbox work.</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="contact-inner">
+      <div>
+        <p class="kicker">Contact</p>
+        <h2>Useful work, visible craft.</h2>
+      </div>
+      <ul class="contact-list">
+        <li><b>Email</b><a href="mailto:frankiejvaldez@gmail.com">frankiejvaldez@gmail.com</a></li>
+        <li><b>GitHub</b><a href="https://github.com/frankstop" target="_blank" rel="noreferrer">github.com/frankstop</a></li>
+        <li><b>Live portfolio</b><a href="https://frankstop.github.io/Portfolio/" target="_blank" rel="noreferrer">frankstop.github.io/Portfolio</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    Frank Valdez / IT professional, creative developer, software engineer.
+  </footer>
+
+  <script>
+    const progressBar = document.getElementById("progressBar");
+    const reveals = document.querySelectorAll(".reveal");
+
+    function updateProgress() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? (window.scrollY / max) * 100 : 0;
+      progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
+    }
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+        }
+      });
+    }, { threshold: 0.16 });
+
+    reveals.forEach((el) => revealObserver.observe(el));
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    updateProgress();
+  </script>
+</body>
+</html>

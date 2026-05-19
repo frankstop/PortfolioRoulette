@@ -1,0 +1,20 @@
+[
+  {
+    "slug": "capitolium",
+    "title": "Capitolium Scroll Swipe",
+    "kind": "Scroll portfolio artifact",
+    "url": "entrants/capitolium-scroll-swipe.html",
+    "source": "Local Codex artifact",
+    "status": "first entrant",
+    "tags": ["scroll-led", "systems", "visual"]
+  },
+  {
+    "slug": "current",
+    "title": "Current Live Portfolio",
+    "kind": "GitHub Pages portfolio",
+    "url": "https://frankstop.github.io/Portfolio/",
+    "source": "frankstop/Portfolio",
+    "status": "second entrant",
+    "tags": ["live", "canvas", "sandbox"]
+  }
+]
